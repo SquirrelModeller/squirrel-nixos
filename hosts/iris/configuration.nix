@@ -134,7 +134,7 @@
 
   services = {
     diaspora = {
-      enable = true;
+      enable = false;
       geoDbPath = "/var/lib/diaspora/GeoLite2-City.mmdb";
       geoDbUrl = "https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-City.mmdb";
       asnDbPath = "/var/lib/diaspora/GeoLite2-ASN.mmdb";
