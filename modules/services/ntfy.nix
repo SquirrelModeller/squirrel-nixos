@@ -20,7 +20,16 @@
 
   age.secrets.ntfy-env.file = "${self}/secrets/ntfy-env.age";
 
+  users.users.ntfy-sh = {
+    isSystemUser = true;
+    group = "ntfy-sh";
+  };
+  users.groups.ntfy-sh = {};
+
   systemd.services.ntfy-sh.serviceConfig = {
+    DynamicUser = lib.mkForce false;
+    User = "ntfy-sh";
+    Group = "ntfy-sh";
     ProtectSystem = lib.mkForce "strict";
     ProtectHome = true;
     ProtectHostname = true;
@@ -55,10 +64,20 @@
   networking.firewall.interfaces.wg0.allowedTCPPorts = [2586];
 
   # The LAN router is allowed by IPAddressAllow so DNS works, but that allows every port.
-  # Limit ntfy-sh to DNS (53) on the router, match by unit cgroup, so other services are unaffected.
+  # Limit ntfy-sh to DNS (53) on the router, match by UID, so other services are unaffected.
+  # Do not match by cgroup: that rule fails to load while the unit is not running, which aborts
+  # the whole firewall start or reload.
   networking.firewall.extraCommands = ''
-    iptables -A OUTPUT -m cgroup --path system.slice/ntfy-sh.service -d 192.168.0.1 -p udp --dport 53 -j ACCEPT
-    iptables -A OUTPUT -m cgroup --path system.slice/ntfy-sh.service -d 192.168.0.1 -p tcp --dport 53 -j ACCEPT
-    iptables -A OUTPUT -m cgroup --path system.slice/ntfy-sh.service -d 192.168.0.1 -j DROP
+    iptables -A OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -p udp --dport 53 -j ACCEPT
+    iptables -A OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -p tcp --dport 53 -j ACCEPT
+    iptables -A OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -j DROP
+  '';
+
+  # Rules appended to the built-in OUTPUT chain survive a firewall stop or reload (only the
+  # nixos-fw chains are rebuilt), so remove them here or every reload stacks another copy.
+  networking.firewall.extraStopCommands = ''
+    while iptables -D OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -p udp --dport 53 -j ACCEPT 2>/dev/null; do :; done
+    while iptables -D OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -p tcp --dport 53 -j ACCEPT 2>/dev/null; do :; done
+    while iptables -D OUTPUT -m owner --uid-owner ntfy-sh -d 192.168.0.1 -j DROP 2>/dev/null; do :; done
   '';
 }
