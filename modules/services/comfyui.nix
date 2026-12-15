@@ -9,6 +9,7 @@
   hfMiniMax = "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main";
   hfLtx = "https://huggingface.co/Lightricks/LTX-2.5/resolve/main";
   hfGemma = "https://huggingface.co/Comfy-Org/gemma-4/resolve/main";
+  hfHunyuan = "https://huggingface.co/Comfy-Org/HunyuanVideo_repackaged/resolve/main/split_files";
 
   fetchModels = pkgs.writeShellApplication {
     name = "comfyui-fetch-models";
