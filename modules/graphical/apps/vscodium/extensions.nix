@@ -22,22 +22,40 @@ pkgs:
 
   rust-lang.rust-analyzer
 
+  ionide.ionide-fsharp
+  ms-dotnettools.csharp # required by Ionide
+  ms-dotnettools.vscode-dotnet-runtime # required by the C# extension
+
   llvm-vs-code-extensions.vscode-clangd
   vadimcn.vscode-lldb
 
-  (anthropic.claude-code.overrideAttrs (old: {
-    # Expose claude-vscode.sendToSession (submit a turn into an open session) and
-    # claude-vscode.getUsage (the sidebar's usage windows) for claude-reset-ping. Fails the build if an update changes the anchors.
-    postInstall = (old.postInstall or "") + ''
-      f=$out/share/vscode/extensions/anthropic.claude-code/extension.js
-      sed -E -i -f ${./claude-send-patch.sed} "$f"
-      test "$(grep -o sendTextToSession "$f" | wc -l)" -ge 2 \
-        || { echo "claude-send-patch.sed no longer matches this extension version" >&2; exit 1; }
-      grep -q claude-vscode.sendToSession "$f" || exit 1
-      grep -q claude-vscode.getUsage "$f" || exit 1
-      grep -q getAnyUsage "$f" || exit 1
-    '';
-  }))
+  (pkgs.vscode-utils.buildVscodeMarketplaceExtension {
+    mktplcRef = {
+      publisher = "openai";
+      name = "chatgpt";
+      version = "26.51209.41427";
+      # Platform-specific VSIX: the universal one only ships bin/linux-aarch64.
+      arch = "linux-x64";
+      hash = "sha256-P+57KVtFAHrR1ofTnhueJIGA5nmxkAlaoRQVg3/MLE4=";
+    };
+  })
+
+  anthropic.claude-code
+  # (anthropic.claude-code.overrideAttrs (old: {
+  #   # Expose claude-vscode.sendToSession (submit a turn into an open session) and
+  #   # claude-vscode.getUsage (the sidebar's usage windows) for claude-reset-ping. Fails the build if an update changes the anchors.
+  #   postInstall =
+  #     (old.postInstall or "")
+  #     + ''
+  #       f=$out/share/vscode/extensions/anthropic.claude-code/extension.js
+  #       sed -E -i -f ${./claude-send-patch.sed} "$f"
+  #       test "$(grep -o sendTextToSession "$f" | wc -l)" -ge 2 \
+  #         || { echo "claude-send-patch.sed no longer matches this extension version" >&2; exit 1; }
+  #       grep -q claude-vscode.sendToSession "$f" || exit 1
+  #       grep -q claude-vscode.getUsage "$f" || exit 1
+  #       grep -q getAnyUsage "$f" || exit 1
+  #     '';
+  # }))
 
   geequlim.godot-tools
 ])
@@ -53,16 +71,16 @@ pkgs:
     vscodeExtName = "claude-session-names";
     vscodeExtUniqueId = "squirrel.claude-session-names";
   })
-  (pkgs.vscode-utils.buildVscodeExtension {
-    pname = "claude-reset-ping";
-    version = "0.1.0";
-    src = ./claude-reset-ping;
-    sourceRoot = "ext";
-    unpackPhase = "mkdir ext && cp -r --no-preserve=mode $src/. ext";
-    vscodeExtPublisher = "squirrel";
-    vscodeExtName = "claude-reset-ping";
-    vscodeExtUniqueId = "squirrel.claude-reset-ping";
-  })
+  # (pkgs.vscode-utils.buildVscodeExtension {
+  #   pname = "claude-reset-ping";
+  #   version = "0.1.0";
+  #   src = ./claude-reset-ping;
+  #   sourceRoot = "ext";
+  #   unpackPhase = "mkdir ext && cp -r --no-preserve=mode $src/. ext";
+  #   vscodeExtPublisher = "squirrel";
+  #   vscodeExtName = "claude-reset-ping";
+  #   vscodeExtUniqueId = "squirrel.claude-reset-ping";
+  # })
   (pkgs.vscode-utils.buildVscodeMarketplaceExtension {
     mktplcRef = {
       publisher = "TheQtCompany";
