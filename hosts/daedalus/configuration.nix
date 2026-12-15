@@ -17,6 +17,8 @@
     "${self}/modules/graphical/dms/greetd.nix"
     "${self}/modules/packages"
     "${self}/modules/services/ollama.nix"
+    "${self}/modules/services/open-webui.nix"
+    "${self}/modules/services/searxng.nix"
     "${self}/modules/services/comfyui.nix"
     "${self}/modules/terminal/security/nixos.nix"
     "${self}/modules/terminal/zsh"
@@ -54,6 +56,11 @@
     enable = true;
     claudeChannel.enable = true;
   };
+
+  # Sampling profiles with call stacks (perf record -g / --call-graph) of one's own
+  # processes, for the helkos-weave run-time work. 2 (the default) allows counting
+  # (perf stat) but refuses call-graph sampling; 1 allows it for one's own processes.
+  boot.kernel.sysctl."kernel.perf_event_paranoid" = 1;
 
   specialisation.gpu-passthrough.configuration = {
     system.nixos.tags = ["gpu-passthrough"];

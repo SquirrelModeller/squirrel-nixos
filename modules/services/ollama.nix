@@ -9,7 +9,10 @@ in {
     group = "ollama";
     home = dataDir;
     host = "127.0.0.1";
-    loadModels = ["hf.co/mradermacher/Qwen3-8B-heretic-i1-GGUF:Q4_K_M"];
+    loadModels = [
+      "hf.co/mradermacher/Qwen3-8B-heretic-i1-GGUF:Q4_K_M"
+      "hf.co/HyperFX/Qwen3.8-27B-Heretic-GGUF:Q4_K_M"
+    ];
     syncModels = true;
 
     environmentVariables = {
