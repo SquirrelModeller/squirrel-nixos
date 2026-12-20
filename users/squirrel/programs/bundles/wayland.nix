@@ -1,5 +1,5 @@
 {pkgs, ...}: [
-  pkgs.awww
+  # pkgs.awww
   pkgs.hypridle
   pkgs.grim
   pkgs.slurp
@@ -8,5 +8,5 @@
   pkgs.playerctl
   pkgs.capitaine-cursors
   pkgs.libnotify
-  pkgs.wf-recorder
+  # pkgs.wf-recorder
 ]
