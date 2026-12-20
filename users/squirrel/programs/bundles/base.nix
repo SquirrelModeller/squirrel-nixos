@@ -14,9 +14,6 @@ in
     pkgs.yazi
     pkgs.nixpkgs-fmt
     pkgs.kitty
-    pkgs.matugen
-    pkgs.comma
-    pkgs.sshfs
     pkgs.vesktop
   ]
   ++ lib.optionals isLinux [

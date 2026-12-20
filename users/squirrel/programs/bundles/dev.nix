@@ -8,7 +8,6 @@
 in
   [
     pkgs.socat
-    pkgs.pandoc
     pkgs.nixpkgs-fmt
     pkgs.nixfmt
     pkgs.alejandra

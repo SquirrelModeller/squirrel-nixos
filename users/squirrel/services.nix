@@ -46,24 +46,24 @@ in
               };
             };
 
-            matugen-apply = {
-              description = "Apply last wallpaper theme with matugen";
-              wantedBy = ["graphical-session.target"];
-              after = ["graphical-session.target"];
-              serviceConfig = {
-                Type = "oneshot";
-                ExecStart = toString (pkgs.writeShellScript "matugen-apply" ''
-                  STATE="$HOME/.cache/zesis/state.json"
-                  if [ ! -f "$STATE" ]; then exit 0; fi
-                  WALL=$(${pkgs.jq}/bin/jq -r '.lastWallpaper // ""' "$STATE" 2>/dev/null)
-                  SCHEME=$(${pkgs.jq}/bin/jq -r '.schemeType // "scheme-tonal-spot"' "$STATE" 2>/dev/null)
-                  MODE=$(${pkgs.jq}/bin/jq -r '.palette // "dark"' "$STATE" 2>/dev/null)
-                  if [ -n "$WALL" ] && [ -f "$WALL" ]; then
-                    exec ${pkgs.matugen}/bin/matugen image "$WALL" --source-color-index 0 --type "$SCHEME" --mode "$MODE"
-                  fi
-                '');
-              };
-            };
+            # matugen-apply = {
+            #   description = "Apply last wallpaper theme with matugen";
+            #   wantedBy = ["graphical-session.target"];
+            #   after = ["graphical-session.target"];
+            #   serviceConfig = {
+            #     Type = "oneshot";
+            #     ExecStart = toString (pkgs.writeShellScript "matugen-apply" ''
+            #       STATE="$HOME/.cache/zesis/state.json"
+            #       if [ ! -f "$STATE" ]; then exit 0; fi
+            #       WALL=$(${pkgs.jq}/bin/jq -r '.lastWallpaper // ""' "$STATE" 2>/dev/null)
+            #       SCHEME=$(${pkgs.jq}/bin/jq -r '.schemeType // "scheme-tonal-spot"' "$STATE" 2>/dev/null)
+            #       MODE=$(${pkgs.jq}/bin/jq -r '.palette // "dark"' "$STATE" 2>/dev/null)
+            #       if [ -n "$WALL" ] && [ -f "$WALL" ]; then
+            #         exec ${pkgs.matugen}/bin/matugen image "$WALL" --source-color-index 0 --type "$SCHEME" --mode "$MODE"
+            #       fi
+            #     '');
+            #   };
+            # };
           };
         };
       };
